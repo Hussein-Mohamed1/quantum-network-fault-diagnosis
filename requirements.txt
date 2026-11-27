@@ -1,0 +1,6 @@
+qiskit==2.6.2
+qiskit-aer==0.18.4
+jupyterlab==4.6.6
+ipykernel==7.4.0
+numpy==2.5.5
+matplotlib==3.11.2
