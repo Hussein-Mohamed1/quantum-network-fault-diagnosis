@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "id": "ring",
+  "name": "Pinned forwarding ring",
+  "components": [
+    {
+      "id": "north",
+      "name": "North relay",
+      "type": "switch"
+    },
+    {
+      "id": "east",
+      "name": "East trunk",
+      "type": "link"
+    },
+    {
+      "id": "south",
+      "name": "South gateway",
+      "type": "router"
+    },
+    {
+      "id": "west",
+      "name": "West service",
+      "type": "service"
+    }
+  ],
+  "connections": [
+    [
+      "north",
+      "east"
+    ],
+    [
+      "east",
+      "south"
+    ],
+    [
+      "south",
+      "west"
+    ],
+    [
+      "west",
+      "north"
+    ]
+  ],
+  "probes": [
+    {
+      "id": "clockwise",
+      "type": "ping",
+      "source": "north",
+      "destination": "south",
+      "path": [
+        "north",
+        "east",
+        "south"
+      ]
+    },
+    {
+      "id": "counter",
+      "type": "HTTP",
+      "source": "north",
+      "destination": "south",
+      "path": [
+        "north",
+        "west",
+        "south"
+      ]
+    }
+  ],
+  "observations": {
+    "clockwise": "pass",
+    "counter": "fail"
+  }
+}

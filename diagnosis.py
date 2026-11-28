@@ -1,14 +1,6 @@
-"""Model, reference solvers and reversible circuits for two service probes."""
+"""Indexed fixed-path rules, classical solvers and reversible circuits."""
 from math import asin, pi, sin, sqrt, floor
 from qiskit import QuantumCircuit
-
-NAMES = ("switch", "WAN link", "application", "local DNS")
-PATHS = ((0, 1, 2), (0, 3))
-# True = probe passed, False = probe failed, None = unavailable.
-CASES = {"healthy": (True, True), "WAN ambiguity": (False, True),
-         "DNS outage": (True, False), "WAN passes only": (True, None),
-         "both fail": (False, False), "no telemetry": (None, None)}
-
 
 def validate(n, paths, observed):
     if n < 2 or len(paths) != len(observed):
@@ -28,17 +20,20 @@ def exhaustive(n, paths, observed):
                    for path, value in zip(paths, observed))]
 
 
-def pruned(n, paths, observed):
+def pruned(n, paths, observed, *, details=False):
     """Walk only feasible prefixes. Return solutions and visited node count."""
     validate(n, paths, observed)
     healthy = {i for path, value in zip(paths, observed) if value is True for i in path}
     failed = [sum(1 << i for i in path) for path, value in zip(paths, observed) if value is False]
     answers = []
     visits = 0
+    full_checks = 0
 
     def visit(i, mask):
-        nonlocal visits
+        nonlocal visits, full_checks
         visits += 1
+        if i == n:
+            full_checks += 1
         if any(path < (1 << i) and not path & mask for path in failed):
             return
         if i == n:
@@ -49,6 +44,8 @@ def pruned(n, paths, observed):
             visit(i + 1, mask | (1 << i))
 
     visit(0, 0)
+    if details:
+        return sorted(answers), visits, full_checks
     return sorted(answers), visits
 
 
@@ -69,6 +66,9 @@ def oracle(n, paths, observed):
     """Compile from paths and symptoms only. Flags start and end in zero."""
     validate(n, paths, observed)
     active = [(list(path), value) for path, value in zip(paths, observed) if value is not None]
+    if len(active) > 3:
+        raise ValueError(f"{len(active)} active constraints require {n + len(active)} qubits; "
+                         "this construction supports at most three flags")
     check = QuantumCircuit(n + len(active))
     flags = list(range(n, n + len(active)))
     for (path, passed), flag in zip(active, flags):

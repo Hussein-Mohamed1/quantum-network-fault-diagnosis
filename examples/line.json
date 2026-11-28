@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "id": "line",
+  "name": "Service chain",
+  "components": [
+    {
+      "id": "edge",
+      "name": "Edge router",
+      "type": "router"
+    },
+    {
+      "id": "filter",
+      "name": "Policy firewall",
+      "type": "firewall"
+    },
+    {
+      "id": "proxy",
+      "name": "HTTP proxy",
+      "type": "service"
+    },
+    {
+      "id": "origin",
+      "name": "Origin server",
+      "type": "server"
+    }
+  ],
+  "connections": [
+    [
+      "edge",
+      "filter"
+    ],
+    [
+      "filter",
+      "proxy"
+    ],
+    [
+      "proxy",
+      "origin"
+    ]
+  ],
+  "probes": [
+    {
+      "id": "left",
+      "type": "management",
+      "source": "edge",
+      "destination": "edge",
+      "path": [
+        "edge"
+      ]
+    },
+    {
+      "id": "middle",
+      "type": "ping",
+      "source": "filter",
+      "destination": "proxy",
+      "path": [
+        "filter",
+        "proxy"
+      ]
+    },
+    {
+      "id": "right",
+      "type": "management",
+      "source": "origin",
+      "destination": "origin",
+      "path": [
+        "origin"
+      ]
+    }
+  ],
+  "observations": {
+    "left": "fail",
+    "middle": "pass",
+    "right": "fail"
+  }
+}

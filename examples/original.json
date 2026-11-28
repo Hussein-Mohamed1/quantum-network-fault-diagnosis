@@ -1,0 +1,79 @@
+{
+  "version": 1,
+  "id": "original",
+  "name": "Branch office",
+  "components": [
+    {
+      "id": "sw",
+      "name": "Access switch",
+      "type": "switch"
+    },
+    {
+      "id": "wan",
+      "name": "WAN link",
+      "type": "link"
+    },
+    {
+      "id": "app",
+      "name": "Remote application",
+      "type": "service"
+    },
+    {
+      "id": "dns",
+      "name": "Local DNS",
+      "type": "service"
+    }
+  ],
+  "monitors": [
+    {
+      "id": "monitor",
+      "name": "Office monitor",
+      "type": "monitor"
+    }
+  ],
+  "connections": [
+    [
+      "monitor",
+      "sw"
+    ],
+    [
+      "sw",
+      "wan"
+    ],
+    [
+      "wan",
+      "app"
+    ],
+    [
+      "sw",
+      "dns"
+    ]
+  ],
+  "probes": [
+    {
+      "id": "web",
+      "type": "HTTP",
+      "source": "monitor",
+      "destination": "app",
+      "path": [
+        "sw",
+        "wan",
+        "app"
+      ]
+    },
+    {
+      "id": "lookup",
+      "type": "DNS",
+      "source": "monitor",
+      "destination": "dns",
+      "path": [
+        "sw",
+        "dns"
+      ]
+    }
+  ],
+  "observations": {
+    "web": "fail",
+    "lookup": "pass"
+  }
+}

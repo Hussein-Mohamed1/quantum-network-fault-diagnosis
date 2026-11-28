@@ -1,35 +1,39 @@
-﻿# QuantumTrace
+# QuantumTrace
 
-Which failures fit an application timeout when local DNS still responds? QuantumTrace checks four binary fault hypotheses against two synthetic service probes. The main circuit uses four data qubits and two reversible probe flags. One Grover round returned a consistent fault mask in 3,903 of 4,096 Aer shots (95.29%). Uniform guessing succeeds with probability 3/16 (18.75%).
+QuantumTrace accepts a JSON snapshot of four network components and returns every combination of faults consistent with the observations. Qiskit builds a Grover oracle directly from the same observed path rules. The branch-office example reproduces the original result of **3,903 consistent samples in 4,096 shots**, compared with **18.75%** success from uniform guessing. On a different input, three probes uniquely identify two simultaneous faults in a chain.
 
-## Run the submission
+## Run
 
-Open [QuantumTrace.ipynb](QuantumTrace.ipynb) and choose **Restart Kernel and Run All**. The notebook embeds the model and experiment code and can run independently of the source modules. It writes its results to a `results` directory relative to the working directory. The judge control near the end accepts a pass, fail or unavailable reading for each probe.
-
-From a fresh Windows checkout with Python 3.12, run these commands in PowerShell.
+From the repository root on Windows with Python 3.12:
 
 ```powershell
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe diagnose.py examples/line.json
 .\.venv\Scripts\python.exe -m unittest discover -v
-.\.venv\Scripts\python.exe -m jupyterlab
+.\.venv\Scripts\python.exe -m nbconvert --to notebook --execute --inplace QuantumTrace.ipynb
 ```
 
-Select `.venv\Scripts\python.exe` as the VS Code kernel. To execute and save fresh notebook outputs from the command line, run the following from the repository root. Each run refreshes the figures, JSON and machine-dependent timings.
+The last command reruns all experiments from a fresh kernel and writes plots and measurements to `results/`. Alternatively open [the standalone notebook](QuantumTrace.ipynb) with the project interpreter and choose **Restart Kernel and Run All**. The editable JSON near the end accepts a complete network definition. The notebook embeds its code, schema and examples and needs no external service after dependency installation.
 
-```powershell
-.\.venv\Scripts\jupyter-nbconvert.exe --execute --to notebook --inplace QuantumTrace.ipynb
-```
+## Try a different network
 
-## Read the evidence
+| Input | What the evidence identifies |
+| --- | --- |
+| [Branch office](examples/original.json) | A working DNS probe and HTTP timeout admit WAN failure, application failure, or both. |
+| [Linear chain](examples/line.json) | The middle pair passes while each endpoint fails a local management check. Both endpoints must be faulty. |
+| [Pinned ring](examples/ring.json) | Two known paths connect the same endpoints. Only the west service explains the failed counterclockwise probe. |
 
-- [Simulator counts and resource ledger](results/experiments.json) contains seeds, versions, settings, timings, gate counts, depth, intermediate amplitudes and noise and scaling measurements. The notebook displays the four figures and case summaries.
-- [Classical model and circuit](diagnosis.py) defines the path rules, exhaustive solver, pruned search and phase oracle. [Experiments](experiments.py) implements simulation and benchmarking. [Tests](test_diagnosis.py) check exact phase signs and clean flags as well as measured output.
-- [Submission form description](submission/description.txt) and [judge rehearsal guide](submission/judges.md) cover the project summary and technical questions.
-- The local team copy includes `docs/explaination.md` for a beginner walkthrough. Git ignores the entire docs directory by request. The standalone notebook includes the scientific methods and explanations needed for judging.
+Copy any example, change the components, connections, ordered probe paths and readings, then pass the file to `diagnose.py`. An omitted reading is unknown. A passing probe clears every function on its path. A failing probe needs at least one fault on its path. Fault bits represent modeled function failures. The result includes every compatible mask and its component names, including simultaneous faults.
 
-The simulator measures agreement with the observations. Several fault sets can agree, and the model gives them equal initial weight. Classical pruning listed all solutions faster on this small instance. Known solution counts calibrate the quantum rounds. Hardware execution would add routing, noise and repeated preparation costs.
+Read `status`, `diagnoses` and `warnings` first. An ambiguous snapshot admits several explanations. An inconsistent snapshot admits none. Sampling frequencies describe the circuit output. Estimating the probability of a real fault would need additional evidence and a probabilistic model. The four data bits and up to three reversible flags fit the seven-qubit primary budget. Further active readings still yield classical results.
 
-## AI contribution disclosure
+## Implementation and evidence
 
-The team reports organizer approval for full AI assistance. Codex selected the synthetic topology, designed and implemented the classical and quantum algorithms, ran tests and experiments, and prepared the notebook, figures, documentation and pitch materials. The team is responsible for reviewing and disclosing these contributions on its submission form.
+- [Before-and-after report, schema guide, gate walkthrough, benchmarks and limitations](GENERALIZED_IMPLEMENTATION.md)
+- [Machine-readable JSON Schema](network.schema.json) and [validated network model](network.py)
+- [Classical solvers and oracle](diagnosis.py) and [experiment and result construction](experiments.py)
+- [Measured results and resource ledger](results/experiments.json), [interference](results/interference.png), [measurement histogram](results/diagnoses.png), [Grover iteration sweep](results/iterations.png), [noise](results/noise.png) and [scaling](results/scaling.png)
+- [Future Packet Tracer adapter contract](PACKET_TRACER_INTEGRATION_REQUIREMENTS.md)
+
+The team reports organizer approval for full AI assistance. Codex implemented and tested the generalized engine, executed the experiments, and prepared the notebook and documentation. The team is responsible for reviewing and disclosing assistance on the submission form.

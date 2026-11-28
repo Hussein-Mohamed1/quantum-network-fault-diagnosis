@@ -8,8 +8,8 @@
 | Where is entanglement demonstrated? | After marking and uncomputation the full state is pure. The switch alone has purity 0.53125. A separable switch would have purity one. |
 | Why undo the flags? | Every mask must rejoin the same zero-flag subspace so the data diffuser can combine amplitudes coherently. |
 | Why one round? | M=3 and N=16. The first rotation peak is nearest to one round. More rounds can reduce success. |
-| What changes if a probe is unavailable? | In the judge cell set application to True and DNS to None. Masks 0000 and 1000 both fit. There is only one flag and the selected round count becomes two. |
-| What if observations conflict? | The duplicate-path consistency test expects a pass and a failure at once. Both solvers find the empty set. All sampled strings fail verification. |
+| What changes if a probe is unavailable? | In the editable chain JSON omit the right endpoint reading. The edge must still be faulty, and the origin can be healthy or faulty. The classical list contains both explanations. |
+| What if observations conflict? | The conflict experiment reports a faulty DNS component and a passing DNS probe. Both solvers find the empty set. All sampled strings fail verification. |
 | Does it beat classical troubleshooting? | The main case beats uniform sampling. The structured classical solver listed all three answers in about ten microseconds on this host. Known M, compilation, noise and repeated shots matter. |
 | Why trust the plots? | Open the raw counts, add entries for masks 2, 4 and 6, divide by 4,096, and compare with the graph. Tests check all 144 phase-oracle columns across the nine observation patterns. |
 | What does the noise strength mean? | It is the depolarizing parameter applied after each compiled CX. Readout and one-qubit gates are ideal in this sweep. |

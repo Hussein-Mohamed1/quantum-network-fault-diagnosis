@@ -4,8 +4,14 @@ from pathlib import Path
 import unittest
 import numpy as np
 from qiskit.quantum_info import Statevector
-from diagnosis import PATHS, CASES, exhaustive, pruned, oracle, search, predicted, iterations
+from diagnosis import exhaustive, pruned, oracle, search, predicted, iterations
+from network import load_network
 from experiments import compile_circuit, sample, success, phase_evidence
+
+PATHS, _ = load_network(Path(__file__).parent / "examples/original.json").constraints()
+CASES = {"healthy": (True, True), "WAN ambiguity": (False, True),
+         "DNS outage": (True, False), "WAN passes only": (True, None),
+         "no telemetry": (None, None)}
 
 
 class DiagnosisTests(unittest.TestCase):
@@ -38,8 +44,8 @@ class DiagnosisTests(unittest.TestCase):
         np.testing.assert_allclose(state.data, state.evolve(oracle(4, paths, obs)).data, atol=1e-10)
 
     def test_interference_and_sampling(self):
-        evidence = phase_evidence(CASES["WAN ambiguity"])
-        self.assertLess(evidence["switch_purity"], 0.99)
+        evidence = phase_evidence(4, PATHS, CASES["WAN ambiguity"])
+        self.assertLess(evidence["q0_purity"], 0.99)
         np.testing.assert_allclose(np.abs(evidence["initial"]), np.abs(evidence["marked"]))
         np.testing.assert_allclose(evidence["amplified"], 2*np.mean(evidence["marked"])-np.array(evidence["marked"]))
         for name in ("WAN ambiguity", "DNS outage", "healthy", "WAN passes only"):
@@ -66,12 +72,15 @@ class DiagnosisTests(unittest.TestCase):
         cells = ["".join(cell["source"]).strip() for cell in notebook["cells"] if cell["cell_type"] == "code"]
         model = (root / "diagnosis.py").read_text(encoding="utf-8")
         classical, quantum = model.split("def phase_flip", 1)
-        self.assertEqual(cells[0], classical.strip())
-        self.assertEqual(cells[1], "def phase_flip" + quantum.rstrip())
+        self.assertIn(classical.strip(), cells)
+        self.assertIn("def phase_flip" + quantum.rstrip(), cells)
         experiments = (root / "experiments.py").read_text(encoding="utf-8")
-        embedded = "\n".join("" if line.startswith("from diagnosis import ") else line
-                             for line in experiments.splitlines())
-        self.assertEqual(cells[2], embedded.strip())
+        embedded = "\n".join(line for line in experiments.splitlines()
+                             if not line.startswith(("from diagnosis import ", "from network import ")))
+        self.assertIn(embedded.strip(), cells)
+        network = (root / "network.py").read_text(encoding="utf-8")
+        embedded = "\n".join(line for line in network.splitlines() if not line.startswith("SCHEMA ="))
+        self.assertIn(embedded.strip(), cells)
 
 
 if __name__ == "__main__":
