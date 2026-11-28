@@ -25,7 +25,7 @@ Select `.venv\Scripts\python.exe` as the VS Code kernel. To execute and save fre
 
 - [Simulator counts and resource ledger](results/experiments.json) contains seeds, versions, settings, timings, gate counts, depth, intermediate amplitudes and noise and scaling measurements. The notebook displays the four figures and case summaries.
 - [Classical model and circuit](diagnosis.py) defines the path rules, exhaustive solver, pruned search and phase oracle. [Experiments](experiments.py) implements simulation and benchmarking. [Tests](test_diagnosis.py) check exact phase signs and clean flags as well as measured output.
-- [Submission form description](submission/description.txt) and [judge rehearsal guide](submission/judges.md) cover the project summary and technical questions.
+- [Submission form description](submission/description.txt) covers the problem, quantum encoding and measured results.
 - The local team copy includes `docs/explaination.md` for a beginner walkthrough. Git ignores the entire docs directory by request. The standalone notebook includes the scientific methods and explanations needed for judging.
 
 The simulator measures agreement with the observations. Several fault sets can agree, and the model gives them equal initial weight. Classical pruning listed all solutions faster on this small instance. Known solution counts calibrate the quantum rounds. Hardware execution would add routing, noise and repeated preparation costs.
