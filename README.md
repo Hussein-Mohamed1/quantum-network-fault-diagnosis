@@ -36,4 +36,4 @@ Read `status`, `diagnoses` and `warnings` first. An ambiguous snapshot admits se
 - [Measured results and resource ledger](results/experiments.json), [interference](results/interference.png), [measurement histogram](results/diagnoses.png), [Grover iteration sweep](results/iterations.png), [noise](results/noise.png) and [scaling](results/scaling.png)
 - [Future Packet Tracer adapter contract](PACKET_TRACER_INTEGRATION_REQUIREMENTS.md)
 
-The team reports organizer approval for full AI assistance. Codex implemented and tested the generalized engine, executed the experiments, and prepared the notebook and documentation. The team is responsible for reviewing and disclosing assistance on the submission form.
+

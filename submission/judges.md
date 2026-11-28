@@ -13,4 +13,3 @@
 | Does it beat classical troubleshooting? | The main case beats uniform sampling. The structured classical solver listed all three answers in about ten microseconds on this host. Known M, compilation, noise and repeated shots matter. |
 | Why trust the plots? | Open the raw counts, add entries for masks 2, 4 and 6, divide by 4,096, and compare with the graph. Tests check all 144 phase-oracle columns across the nine observation patterns. |
 | What does the noise strength mean? | It is the depolarizing parameter applied after each compiled CX. Readout and one-qubit gates are ideal in this sweep. |
-| What did AI contribute? | The team reports organizer approval. Codex designed, implemented, executed, tested and documented the project and prepared pitch materials. Include this scope on the submission form. |
