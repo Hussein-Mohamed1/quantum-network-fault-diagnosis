@@ -30,6 +30,3 @@ Select `.venv\Scripts\python.exe` as the VS Code kernel. To execute and save fre
 
 The simulator measures agreement with the observations. Several fault sets can agree, and the model gives them equal initial weight. Classical pruning listed all solutions faster on this small instance. Known solution counts calibrate the quantum rounds. Hardware execution would add routing, noise and repeated preparation costs.
 
-## AI contribution disclosure
-
-The team reports organizer approval for full AI assistance. Codex selected the synthetic topology, designed and implemented the classical and quantum algorithms, ran tests and experiments, and prepared the notebook, figures, documentation and pitch materials. The team is responsible for reviewing and disclosing these contributions on its submission form.
